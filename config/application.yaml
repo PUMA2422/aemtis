@@ -1,0 +1,342 @@
+# AEMTIS application configuration.
+
+version: 1
+
+simulation:
+  # The AEMTIS traffic engine (simulation/engine.py) on the network in
+  # simulation/network/corridor.json.
+  #
+  # Seconds of simulated time per control cycle.  One control cycle reads
+  # the network, decides, and applies.
+  step_length_s: 1.0
+  # The engine's own time step inside each control cycle.  Smaller is
+  # smoother on the map and slightly more accurate, and costs more CPU.
+  engine_step_s: 0.5
+  # Wall-clock delay between control cycles when running unthrottled.  Zero
+  # means "as fast as possible", which is what headless evaluation wants.
+  pacing_delay_s: 0.0
+  # A fresh random seed every run, so every run has different traffic.  The
+  # seed is written to the run summary, so a run can always be replayed
+  # (python main.py --seed N); give two runs the same --seed to compare
+  # control modes on identical traffic.
+  random_seed_each_run: true
+
+# Weather applied to the simulated vehicles.
+weather:
+  # live          Open-Meteo current conditions, refreshed in the background
+  # off           no weather effect at all
+  # clear | haze | rain | heavy_rain | fog | storm   a fixed profile
+  # A scenario's `weather:` field, `--weather` and AEMTIS_WEATHER override it.
+  mode: live
+  # corridor = the centre of the three junctions in config/junctions.yaml;
+  # random   = a random point near an Indian city (the earlier behaviour).
+  location: corridor
+  location_name: Nagpur corridor
+  # latitude: 21.1412       # uncomment to override the corridor centre
+  # longitude: 79.0802
+  # Open-Meteo updates its current conditions every 15 minutes; polling
+  # every 5 picks a change up promptly without hammering a free service.
+  refresh_interval_s: 300
+  timeout_s: 8
+  # Used when there is no network and no recent cached reading.
+  fallback_profile: clear
+  cache_file: data/weather_cache.json
+  cache_max_age_s: 21600
+  # false logs and displays the weather without changing the vehicles.
+  apply_to_simulation: true
+
+# Live traffic input (scenario S10, or --traffic live).  Only traffic is
+# read live; the signals in the simulation are always the controller's own.
+live_traffic:
+  # Tried in this order.  A provider with no key is skipped, and so is one
+  # that would go over its daily limit.  Keys go in config/secrets.yaml or
+  # environment variables (AEMTIS_TOMTOM_KEY, AEMTIS_HERE_KEY,
+  # AEMTIS_MAPBOX_TOKEN) -- never in this file.  "synthetic" (made-up
+  # readings, labelled as such) can be listed for demos.
+  providers: [tomtom, here, mapbox]
+  # first: each provider fills the probes the previous one missed.
+  # fuse:  every provider answers every probe; confidence-weighted average.
+  combine: first
+  # Seconds between snapshots.  12 probes every 10 minutes is about 1,700
+  # TomTom requests a day; HERE needs 1 request per snapshot.
+  interval_s: 600
+  timeout_s: 10
+  # Requests per provider per day the feed will not exceed.
+  daily_limits: {tomtom: 2400, here: 1000, mapbox: 3000}
+  # A probe nobody answered keeps its last reading this long, fading.
+  cache_max_age_s: 1800
+  # Entry probes sit this far before their junction.
+  entry_probe_distance_m: 300
+  history_db: data/live_traffic.db
+  # Hours of history used for calibration, trend, platooning, speeds and
+  # what congestion is normal at each place.
+  history_window_h: 3
+  estimator:
+    # BPR travel-time function t/t0 = 1 + alpha (v/c)^beta, inverted.
+    bpr_alpha: 0.8
+    bpr_beta: 4
+    max_vc_ratio: 1.25
+    # Approach capacity = lanes x saturation flow x green share (PCU/h).
+    # 0.225 is calibrated against TomTom (2026-11-09): it reproduces the
+    # moving traffic TomTom reported, under either controller.  It equals
+    # the anticlockwise plan's own share (0.9 / 4 stages).  The two-phase
+    # plan's share (0.45) put about 8,800 veh/h into the corridor and
+    # gridlocked J6 and J7.  "auto" uses 0.9 / stages instead.
+    saturation_flow_pcu_h: 1800
+    green_share: 0.225
+    # Readings below this confidence are not used.
+    min_confidence: 0.4
+  anomalies:
+    # auto:       congestion is ordinary unless unusual or sudden
+    # congestion: congestion is always ordinary (more demand)
+    # anomaly:    any congestion is treated as a likely incident
+    policy: auto
+    congested_ratio: 0.6      # speed / free flow below this is congested
+    incident_drop: 0.25       # a fall this big since the last reading is sudden
+    accident_ratio: 0.3       # below this: accident (all lanes), else breakdown
+    recovery_ratio: 0.7       # an incident ends when speed recovers past this
+    unusual_mad_factor: 3.0   # "unusual" = below median - 3 x MAD of recent hours
+    max_duration_s: 2700      # an inferred incident never outlives this
+
+# Random simulated anomalies.  Off by default; the live scenario S9 turns
+# them on, and so do `--anomalies` and the dashboard checkbox.
+anomalies:
+  enabled: false
+  # Mean simulated seconds between anomalies in dry weather.
+  mean_interval_s: 240
+  # Nothing happens in the first minute of a run.
+  start_after_s: 60
+  # Never more than this many at once.
+  max_active: 2
+  # Rate multiplier per unit of weather severity: 1 + coupling x severity.
+  weather_coupling: 2.0
+  # Relative chances; omitted kinds keep their defaults.
+  weights:
+    accident: 1.0
+    breakdown: 1.5
+    roadwork: 0.3
+    emergency_vehicle: 1.0
+    demand_surge: 1.0
+
+control:
+  # "fixed" replays a constant-time plan; "adaptive" uses the rule engine.
+  # "coordinated" adds the neighbours' queues to the adaptive policy.
+  # "predictive" adds three rules that act on what neighbours report before
+  # congestion arrives (early green for an incoming platoon, holding a green
+  # for one, forecasting a neighbour's queue).
+  # predictive is the default.
+  mode: predictive
+  # anticlockwise (default): the project report's controller (section
+  #   3.6): each approach in turn, NORTH -> WEST -> SOUTH -> EAST, NORMAL
+  #   or PRIORITY mode, priority when a queue reaches theta and leads by
+  #   delta.
+  # pressure: weighted-score policy over the network's two-phase stages
+  #   (north-south together, east-west together); the settings below
+  #   "decision_interval_s" apply to it.  On the same seeds it waits about
+  #   9 s where anticlockwise waits about 60 s, because one approach at a
+  #   time halves each approach's green.
+  # AEMTIS_CONTROL_POLICY overrides this.
+  policy: anticlockwise
+  # Table 3.4 of the report.  The report counts in 0.1 s simulation steps
+  # (G_norm 500, G_min 100, G_max 750, G_prio 250); these are seconds.
+  cycle:
+    g_norm_s: 50        # normal green, balanced cycle
+    g_min_s: 10         # no change before this, not even for priority
+    g_max_s: 75         # no green longer than this
+    g_prio_s: 25        # bounded priority green
+    theta: 8            # queue that may claim priority (vehicles)
+    delta: 5            # lead over the running approach for a mid-green interrupt
+    theta_down: 12      # neighbour's receiving queue above which release is discounted
+    lambda_spill: 1.0   # discount per vehicle above theta_down (mode coordinated)
+    hold_step_s: 5      # a priority green is held in steps while its queue stays >= theta
+    starvation_s: 150   # an approach waiting this long is served next (addition)
+    skip_empty: true    # the cycle skips an approach with no vehicles (addition)
+    # Optional early ends, off by default: in 3-seed tests on S1-S3 both
+    # raised mean waits by 5-20 % (more yellow/all-red per hour).
+    gap_out: false      # end a green after g_min when its approach is empty
+    end_priority_on_discharge: false  # end a priority green after g_min once its queue is gone
+    fixed_green_s: 25   # fixed-time baseline: each approach in turn for this long
+    # Predictive coordination (mode: predictive).
+    predict_horizon_s: 30       # a neighbour's queue is forecast this far ahead
+    early_green_lead_s: 10      # start an early green when a platoon's front is this close
+    early_green_interrupts: true  # may it cut the running green short (after g_min)?
+    platoon_hold_min: 5         # hold a green for an incoming platoon of at least this many...
+    platoon_hold_window_s: 15   # ...whose front is this close (once per green, never past g_max)
+    rule_early_green: true
+    rule_platoon_hold: true
+    rule_spillback_forecast: true
+    yellow_s: 3
+    all_red_s: 2
+    order: [NORTH, WEST, SOUTH, EAST]
+  # Seconds between decisions for a single junction.  Decisions are also
+  # forced when a movement hits min or max green.
+  decision_interval_s: 1.0
+  # Coordination under the pressure policy.  Tuned on 2026-11-09 (54
+  # settings x 8 scenarios x 3 seeds, checked on held-out seeds).  The
+  # robust setting uses no up-front downstream penalty; it only discounts
+  # queued vehicles whose exit is genuinely full.
+  #
+  # A neighbour approach counts as congested above this occupancy...
+  downstream_congestion_threshold: 0.75
+  # ...or with this many queued vehicles (a corridor link holds about 65).
+  neighbour_queue_threshold: 16
+  # Score taken off a stage that feeds a congested neighbour.
+  downstream_penalty: 0
+  # Share of the queue whose exit is congested that stops counting towards
+  # the stage's pressure (releasing it would only move the queue).
+  exit_block_weight: 0.5
+  # Right and left turns, relative to straight-through traffic, when
+  # estimating how much of an approach heads for a given exit.
+  turn_exit_weight: 0.3
+
+vision:
+  # The vision pipeline is entirely optional.  With no camera and no YOLO,
+  # it reports "unavailable" and every junction keeps using simulated data.
+  #
+  # The ESP32-CAM serves this URL itself (NET_MODE_AP in
+  # firmware/esp32_cam_stream/esp32_cam_stream.ino): the board is its own access
+  # point at 192.168.4.1.  Connect the host to the "AEMTIS-CAM" network, or
+  # set the sketch to STA mode and change this URL to the board's address.
+  enabled: false
+  active_camera_junction: J5
+  stream_url: "http://192.168.4.1:81/stream"
+  # Which approach of the assigned junction the camera looks along.
+  camera_approach: NORTH
+  # How frames are taken from the board, and the fixed geometry every frame
+  # is given before detection (vision/capture.py).
+  capture:
+    # stream:   keep the MJPEG stream open (live view at full rate) and
+    #           detect on the newest frame every interval_s.
+    # snapshot: fetch /snapshot every interval_s only (least Wi-Fi).
+    mode: stream
+    # Seconds between detection snapshots.
+    interval_s: 1.0
+    # Applied in this order: rotate (0/90/180/270, clockwise), mirror/flip,
+    # crop [x, y, width, height] in pixels of the rotated image, resize
+    # [width, height].  Leave a key out to skip that step.  The camera page's
+    # "Raw from board" view shows the pixels to pick the crop from.
+    rotate: 0
+    flip_horizontal: false
+    flip_vertical: false
+    # crop: [0, 120, 640, 360]
+    resize: [640, 480]
+  # What the controller does with each reading (controller/camera_bridge.py).
+  controller:
+    # Blend the camera into the approach's observation before deciding.
+    use_in_decisions: true
+    # Put the vehicles the camera sees on the simulated approach, without
+    # inserting any vehicle twice; they show on the map with a cyan outline.
+    insert_vehicles: true
+    # While the camera is live, pause the scenario's own arrivals on that
+    # approach, so it carries the camera's traffic only.
+    replace_demand: true
+    # A reading older than this is ignored (a frozen camera must not freeze
+    # a queue).
+    max_reading_age_s: 5.0
+    max_insert_per_snapshot: 25
+  # The local camera page: live stream, detections and numbers, at
+  # http://127.0.0.1:<port>/ while a run uses the camera.  Loopback only.
+  view:
+    enabled: true
+    port: 8765
+    fps: 10
+  # A frame older than this is stale and its counts are ignored.
+  frame_timeout_s: 3.0
+  # Delay after opening the stream before the first read.  Some ESP32-CAM
+  # firmwares need a request or two before they produce frames.
+  warmup_s: 0.5
+  frame_width: 640
+  frame_height: 480
+  # The stream is checked for absence by a TCP probe before OpenCV is
+  # asked to open it.  With no board on the network, that probe fails and
+  # nothing is ever opened -- so no FFmpeg connection-error line is
+  # printed and no time is spent waiting on a socket that will not answer.
+  #
+  # Seconds between attempts to (re)open the stream.  0 disables retries.
+  reconnect_interval_s: 10.0
+  # Consecutive failed reads before an open stream is treated as lost and
+  # reopened.  Covers a board that drops off the network mid-run.
+  max_consecutive_failures: 40
+  # Region of interest as fractions of frame width/height.  Only vehicles
+  # whose centre falls inside it are counted.  The whole frame by default;
+  # once the camera is mounted, narrow it to the approach road it watches
+  # (for example { x: 0.05, y: 0.30, width: 0.90, height: 0.65 }).
+  roi: { x: 0.0, y: 0.0, width: 1.0, height: 1.0 }
+  confidence_threshold: 0.3
+  # A pretrained COCO model from Ultralytics (car, motorcycle, bus, truck,
+  # bicycle).  COCO has no auto-rickshaw: they come out as car or
+  # motorcycle.  A model trained on Indian traffic with an auto_rickshaw
+  # class can be dropped in here unchanged.  Without a model file the
+  # detector falls back to OpenCV background subtraction.
+  model_path: models/yolo11n.pt
+  # Model input size in pixels, for the whole frame and for each tile.
+  # Also search a grid of overlapping tiles (2 = 2x2).  Each tile is
+  # magnified before the model sees it, so small and distant vehicles are
+  # found.  Dense test photo, about 38 vehicles, on this laptop's CPU:
+  #   640, no tiles     19 found   0.05 s a frame
+  #   1024, no tiles    31 found   0.05 s
+  #   640, tiles 2      31 found   0.13 s
+  #   1024, tiles 2     34 found   0.4 s   <- default
+  # If the dashboard feels slow with the camera on, use 1024 with tiles 0.
+  image_size: 1024
+  tiles: 2
+  tile_overlap: 0.25
+  # Class names counted as vehicles (spaces and hyphens read as "_").
+  vehicle_classes: [car, motorcycle, bus, truck, auto_rickshaw, bicycle]
+  # Passenger-car units, IRC:106-1990 urban values (class share < 10 %).
+  pcu: { motorcycle: 0.5, car: 1.0, auto_rickshaw: 1.2, bus: 2.2, truck: 2.2, bicycle: 0.4 }
+  # Ground calibration, for distances in metres (queue length, spacing,
+  # density).  Four points on the road surface in one camera frame, in
+  # pixels, and where they are on the road in metres: [across, back from
+  # the stop line].  Read the pixels off a snapshot (Paint shows them in
+  # its status bar); measure the metres, or use lane-marking lengths.
+  # Leave it commented out and distances are simply not reported.
+  # calibration:
+  #   image_size: [640, 480]
+  #   image_points_px: [[112, 455], [530, 455], [395, 210], [250, 210]]
+  #   road_points_m:   [[0, 0],     [7, 0],     [7, 30],    [0, 30]]
+  # Stopped vehicles further apart than this are not one queue.
+  queue_max_spacing_m: 12.0
+  # How far decisions trust the camera on its approach: 0 ignores it, 1
+  # takes its count and queue as they are.  It never overrides an
+  # emergency event.
+  blend_weight: 0.5
+
+logging:
+  directory: data/runs
+  database: data/aemtis_runs.db
+  # One JSON object per cycle, per junction.  Useful for the evaluation
+  # scripts and for post-hoc explanation review.
+  jsonl: true
+  # Console verbosity: DEBUG, INFO, WARNING, ERROR.
+  level: INFO
+  # Suppress repeated hardware warnings; a node stays offline silently.
+  hardware_warnings: false
+
+gui:
+  refresh_ms: 500
+  window_title: AEMTIS - Adaptive Explainable Multi-Agent Traffic Intelligence
+  geometry: 1500x950
+  # Open the map window (live traffic over the OpenStreetMap map of the
+  # corridor) alongside the dashboard when a run starts.
+  show_map: true
+
+# The map window.  Tiles are OpenStreetMap's standard tiles, fetched once and
+# cached; with no network the roads are drawn from the network geometry.
+map:
+  tile_url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+  tile_cache: data/map_tiles
+  # Days before a cached tile is fetched again (the OSM tile policy asks
+  # clients to cache).
+  tile_max_age_days: 14
+  zoom: 17
+  min_zoom: 15
+  max_zoom: 19
+  refresh_ms: 100
+  geometry: 980x840
+  # Junction and probe labels when the map opens: full (names and
+  # readings), short (ids only) or none.  The map's "Labels" button (or the
+  # L key) cycles through them.
+  labels: full
+  # Maximum explanation lines kept in the pane.
+  explanation_history: 200

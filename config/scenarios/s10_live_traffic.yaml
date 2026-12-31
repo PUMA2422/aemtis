@@ -1,0 +1,59 @@
+# S10 -- Live traffic.
+#
+# Like S9, but the traffic comes from live data rather than an assumed
+# time-of-day curve:
+#
+# * at the start, one live snapshot fills every road to its current density
+#   (warm start), with queues where traffic is slow;
+# * every 10 minutes, live speeds at the eight entry roads set how many
+#   vehicles arrive, blended with the time-of-day prior below where the
+#   reading cannot tell (free-flowing traffic), and calibrated against the
+#   last 3 hours of history;
+# * the vehicle mix and drivers' speeds follow the hour, the weather and
+#   recent history;
+# * congestion is either ordinary (the controller clears it with green time)
+#   or a likely incident (an obstruction the controller must work around
+#   until live speeds recover).
+#
+# The demand block below is the prior: the rates the corridor carries at
+# its peak, scaled by time of day.  Inside the corridor everything is
+# simulated and every signal is the controller's own.
+#
+# Needs at least one provider key (config/secrets.yaml).  With none, the
+# run continues on history and the prior, and says so.
+
+id: S10
+name: Live traffic (live speeds at the corridor edges, simulated inside)
+description: >
+  Arrivals, vehicle mix and speeds estimated from live traffic data, recent
+  history and live weather; incidents inferred from unusual slowdowns.
+
+duration_s: 86400
+realtime: true
+weather: live
+traffic: live
+
+demand:
+  J5: {NORTH: 520, SOUTH: 480, EAST: 420, WEST: 380}
+  J6: {NORTH: 500, SOUTH: 500, EAST: 360, WEST: 340}
+  J7: {NORTH: 480, SOUTH: 520, EAST: 400, WEST: 360}
+
+turning:
+  straight: 0.68
+  left: 0.16
+  right: 0.16
+
+vehicle_mix:
+  car: 0.50
+  motorcycle: 0.30
+  auto_rickshaw: 0.10
+  bus: 0.04
+  truck: 0.06
+
+# Incidents come from the live data, not from a random generator.
+anomalies:
+  enabled: false
+
+events: []
+
+seed: 2027

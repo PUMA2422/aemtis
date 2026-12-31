@@ -1,0 +1,13 @@
+# AEMTIS runtime dependencies.  Python 3.11+.
+# There is no external simulator: the traffic engine is part of this project.
+pyserial==3.5
+PyYAML>=6.0
+# The dashboard and map window (Qt; sharp on high-DPI screens).  Headless
+# runs (--headless, scripts/) work without it.
+PySide6>=6.7
+# Colour-true dark map tiles (optional: without it the dark map is plainer).
+numpy>=1.26
+
+# Optional (camera):
+#   ultralytics     YOLO detection; brings opencv-python and PyTorch with it.
+#                   Weights go in models/ (see ESP32_CAM.md).

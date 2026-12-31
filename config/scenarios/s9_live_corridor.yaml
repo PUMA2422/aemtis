@@ -1,0 +1,72 @@
+# S9 -- Live corridor.
+#
+# The "always on" demonstration: the corridor as it might look right now.
+#
+# * Demand follows a time-of-day curve starting at the current Nagpur time
+#   (IST), so a run started at 18:30 is in the evening peak and one started
+#   at 02:00 is nearly empty.  The rates below are the 1.0 (peak) level;
+#   simulation/traffic.py scales them hour by hour.
+# * Weather is the live reading for the corridor from Open-Meteo, refreshed
+#   every few minutes while the run is going, and applied to every vehicle
+#   in the simulator.  With no network it falls back to the last cached reading, then
+#   to a clear-weather profile.
+# * Anomalies -- accidents, breakdowns, roadworks, emergency vehicles,
+#   demand surges -- happen at random.  Rain makes accidents more likely.
+# * It is meant to be watched at wall-clock speed (one simulated second per
+#   second); the dashboard's Speed control can run it faster.
+#
+# Everything in this scenario is SIMULATED traffic.  Only the weather is a
+# live external reading.  Live traffic input is a later step.
+
+id: S9
+name: Live corridor (time-of-day traffic, live weather, random anomalies)
+description: >
+  Continuous simulated traffic following the time of day in Nagpur, with the
+  current live weather applied to the vehicles and random anomalies that the
+  controller has to handle as they happen.
+
+duration_s: 86400
+realtime: true
+weather: live
+
+demand_profile:
+  type: diurnal
+  start: now
+  slice_s: 900
+  scale: 1.0
+
+demand:
+  J5: {NORTH: 520, SOUTH: 480, EAST: 420, WEST: 380}
+  J6: {NORTH: 500, SOUTH: 500, EAST: 360, WEST: 340}
+  J7: {NORTH: 480, SOUTH: 520, EAST: 400, WEST: 360}
+
+turning:
+  straight: 0.68
+  left: 0.16
+  right: 0.16
+
+vehicle_mix:
+  car: 0.50
+  motorcycle: 0.30
+  auto_rickshaw: 0.10
+  bus: 0.04
+  truck: 0.06
+
+anomalies:
+  enabled: true
+  # Mean simulated seconds between anomalies in dry weather.  Heavy rain
+  # roughly triples the rate (weather_coupling x severity).
+  mean_interval_s: 300
+  start_after_s: 90
+  max_active: 2
+  weather_coupling: 2.0
+  weights:
+    accident: 1.0
+    breakdown: 1.5
+    roadwork: 0.3
+    emergency_vehicle: 1.0
+    demand_surge: 1.0
+
+events: []
+
+seed: 2026

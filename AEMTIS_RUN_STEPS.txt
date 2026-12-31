@@ -1,0 +1,142 @@
+AEMTIS - HOW TO RUN THE COMPLETE PROJECT (signal boards + camera)
+=================================================================
+
+Works the same on any network, a different network, or no internet at all:
+the camera makes its own Wi-Fi network, so nothing needs changing when you
+move.
+
+
+WHAT YOU NEED
+-------------
+- The laptop with the AEMTIS project folder on it
+- 3 Arduino signal boards (J5, J6, J7), each on a USB cable
+- The ESP32-CAM on its micro-USB base
+
+Plug them into ANY USB sockets, in ANY order.  Windows may give them
+different COM numbers every time - that is fine:
+- Each Arduino says which junction it is (J5, J6 or J7) when AEMTIS asks,
+  so it is always matched to the right junction, whatever its COM port.
+- The camera's base is recognised by its USB id (FTDI chip, serial "6"),
+  not by its COM number, and AEMTIS never opens it.  (Opening its port
+  would restart the camera and drop its Wi-Fi.)
+
+
+EVERY TIME YOU RUN IT
+---------------------
+1. Plug in the hardware.
+   Plug in the 3 Arduinos and the ESP32-CAM.  Wait about 5 seconds for
+   the camera to start its Wi-Fi.
+
+2. Join the camera's Wi-Fi.
+   Wi-Fi menu -> AEMTIS-CAM -> password: aemtis1234
+   Windows will say "No internet".  Stay connected anyway.
+
+3. (Optional) Check the camera.
+   Open  http://192.168.4.1:81/status  in a browser.  It should show
+   "camera_ready":true.
+   THEN CLOSE THAT TAB.  The camera can serve only one viewer at a time;
+   an open browser tab on 192.168.4.1 blocks AEMTIS from the camera.
+
+4. Start AEMTIS.  Open the project folder (the one with main.py), right-
+   click an empty area, choose "Open in Terminal", and type:
+
+     venv\Scripts\activate
+     python main.py
+
+5. In the dashboard:
+   - Scenario: pick one (e.g. S2 uneven queues, S13 corridor platoons)
+   - Mode: predictive
+   - Signal nodes: Auto (board if found)
+   - Camera on junction: J5
+   - Tick "Use camera stream"
+   - Press  > Start
+
+   Within about 10 seconds the three boards come online and their LEDs
+   follow the signals.  The map window opens by itself.
+   Click "Camera view" to see the live camera, its detections and what
+   the controller does with them (opens http://127.0.0.1:8765/ in the
+   browser - this one is fine to keep open).
+   Vehicles the camera adds to the simulation have a cyan outline on the
+   map.
+
+6. Press  [] Stop  when finished.  Results are saved in  data\runs\
+
+
+WITHOUT INTERNET (or on AEMTIS-CAM, which has none)
+---------------------------------------------------
+Everything that matters works offline:
+- Simulation, signal boards, camera, vehicle detection: work fully.
+- Weather: uses a built-in fixed weather profile instead of live weather.
+- Live traffic (--traffic live, scenario S10): estimates from stored
+  history instead of TomTom.
+- Map background: shows the map tiles already saved on the laptop;
+  areas never viewed before stay blank.
+All scenarios except S10 are meant to run offline.
+
+
+IF YOU ALSO WANT INTERNET WHILE ON THE CAMERA
+---------------------------------------------
+Your Wi-Fi is busy with AEMTIS-CAM, so get internet another way:
+- Phone: connect it by USB cable and turn on "USB tethering", or
+- an Ethernet cable.
+Windows then uses the cable for internet and Wi-Fi for the camera.
+(If pages do not load, turn Wi-Fi off and on and rejoin AEMTIS-CAM.)
+
+
+IF SOMETHING DOES NOT WORK
+--------------------------
+Camera page says "camera offline"
+  - Is the Wi-Fi on AEMTIS-CAM?  (Windows sometimes switches back to a
+    network with internet - rejoin AEMTIS-CAM.)
+  - Close any browser tab open on 192.168.4.1.
+  - Press the RST button on the camera, wait 5 s, press Start again.
+  - Was "Use camera stream" ticked before pressing Start?
+
+A junction shows "simulated" instead of its board
+  - Close the Arduino IDE's Serial Monitor (it holds the port).
+  - Unplug that board and plug it back in; it reconnects by itself
+    within about 10 s, no restart needed.
+
+Camera sees no vehicles
+  - Check the picture on the Camera view page: it must be sharp and the
+    cars upright.  Peel off any lens film; turn the lens gently to focus.
+  - If the picture is sideways/upside down: config\application.yaml ->
+    vision: capture: rotate / flip_horizontal / flip_vertical.
+  - To cut away the table edges: vision: capture: crop  [x, y, width,
+    height] - read the pixels from the "Raw from board" view.
+  - Set vision: camera_approach to the road direction the camera watches.
+
+Check what is installed and connected
+     python main.py --check
+
+See which board is on which port (skips the camera)
+     python scripts\list_serial_ports.py --probe
+
+
+OTHER WAYS TO RUN
+-----------------
+Without the dashboard, with the map:
+     python main.py --headless --scenario S2 --map
+     (uses the camera only if  vision: enabled: true  in
+      config\application.yaml)
+Without the boards (software signal nodes):   add  --no-hardware
+Live TomTom traffic (needs internet):         add  --traffic live
+Try the camera path with a photo, no camera:
+     python scripts\fake_esp32_cam.py photo.jpg --width 640
+     and set  vision: stream_url: "http://127.0.0.1:8081/stream"
+Test the detector on a picture:
+     python scripts\detect_image.py photo.jpg -v
+
+
+IF YOU EVER CHANGE THE CAMERA'S USB BASE
+----------------------------------------
+The camera is recognised by its base's USB id.  With a different base:
+  1. Run  python scripts\list_serial_ports.py  and find the new base's
+     line (e.g. "USB VID:PID=1A86:7523 SER=...").
+  2. Put its VID:PID and SER parts in  config\serial.yaml ->
+     exclude_ports, e.g.  exclude_ports: ["VID:PID=1A86:7523 SER=1234"]
+  Without this AEMTIS still works, but it may restart the camera a few
+  times while looking for the signal boards at start-up (and every 10 s
+  while a board is missing), dropping the camera picture each time.
+
+More detail: ESP32_CAM.md and HARDWARE_SETUP.md

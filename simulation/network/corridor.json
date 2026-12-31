@@ -1,0 +1,1330 @@
+{
+ "meta": {
+  "name": "AEMTIS Nagpur corridor",
+  "source": "OpenStreetMap contributors (ODbL), retrieved 2026-11-05 (junctions) and 2026-11-09 (arm geometry, re-matched)",
+  "licence": "ODbL 1.0; (c) OpenStreetMap contributors",
+  "lefthand": true,
+  "lane_width_m": 3.2,
+  "origin": [
+   21.1411824,
+   79.0802059
+  ],
+  "notes": [
+   "Junction centres are the OSM nodes of the three squares.",
+   "Side arms follow the real OSM street polylines (see arm_sources); corridor links are straight between junction centres.",
+   "Lane counts and turning structure are representative, not surveyed."
+  ],
+  "arm_sources": {
+   "J5_EAST": {
+    "osm_way": 27110922,
+    "name": null,
+    "highway": "tertiary",
+    "two_way": true,
+    "bearing_deg": 73,
+    "synthetic_bearing_deg": 105
+   },
+   "J5_WEST": {
+    "osm_way": 1188329214,
+    "name": "Amravati Road",
+    "highway": "trunk",
+    "two_way": false,
+    "bearing_deg": 283,
+    "synthetic_bearing_deg": 285
+   },
+   "J6_EAST": {
+    "osm_way": 281249250,
+    "name": "North Ambazari Road",
+    "highway": "secondary",
+    "two_way": false,
+    "bearing_deg": 90,
+    "synthetic_bearing_deg": 105
+   },
+   "J6_WEST": {
+    "osm_way": 505242451,
+    "name": "North Ambazari Road",
+    "highway": "secondary",
+    "two_way": false,
+    "bearing_deg": 266,
+    "synthetic_bearing_deg": 285
+   },
+   "J7_EAST": {
+    "osm_way": 27110391,
+    "name": null,
+    "highway": "tertiary",
+    "two_way": true,
+    "bearing_deg": 107,
+    "synthetic_bearing_deg": 105
+   },
+   "J7_WEST": {
+    "osm_way": 1218481969,
+    "name": null,
+    "highway": "tertiary",
+    "two_way": true,
+    "bearing_deg": 289,
+    "synthetic_bearing_deg": 285
+   },
+   "J5_NORTH": {
+    "osm_way": 978238118,
+    "name": null,
+    "highway": "primary",
+    "two_way": false,
+    "bearing_deg": 7,
+    "synthetic_bearing_deg": 18
+   },
+   "J7_SOUTH": {
+    "osm_way": 27238955,
+    "name": null,
+    "highway": "primary",
+    "two_way": false,
+    "bearing_deg": 198,
+    "synthetic_bearing_deg": 198
+   }
+  }
+ },
+ "junctions": {
+  "J5": {
+   "approaches": {
+    "EAST": [
+     "J5_EAST_in_0",
+     "J5_EAST_in_1"
+    ],
+    "NORTH": [
+     "J5_NORTH_in_0",
+     "J5_NORTH_in_1"
+    ],
+    "SOUTH": [
+     "J6_NORTH_out_0",
+     "J6_NORTH_out_1"
+    ],
+    "WEST": [
+     "J5_WEST_in_0",
+     "J5_WEST_in_1"
+    ]
+   },
+   "display_name": "Variety Square",
+   "links": {
+    "0": {
+     "direction": "l",
+     "from_edge": "J5_EAST_in",
+     "from_lane": 0,
+     "index": 0,
+     "to_edge": "J5_SOUTH_out",
+     "to_lane": 0
+    },
+    "1": {
+     "direction": "s",
+     "from_edge": "J5_EAST_in",
+     "from_lane": 0,
+     "index": 1,
+     "to_edge": "J5_WEST_out",
+     "to_lane": 0
+    },
+    "10": {
+     "direction": "s",
+     "from_edge": "J5_WEST_in",
+     "from_lane": 1,
+     "index": 10,
+     "to_edge": "J5_EAST_out",
+     "to_lane": 1
+    },
+    "11": {
+     "direction": "r",
+     "from_edge": "J5_WEST_in",
+     "from_lane": 1,
+     "index": 11,
+     "to_edge": "J5_SOUTH_out",
+     "to_lane": 1
+    },
+    "12": {
+     "direction": "l",
+     "from_edge": "J6_NORTH_out",
+     "from_lane": 0,
+     "index": 12,
+     "to_edge": "J5_WEST_out",
+     "to_lane": 0
+    },
+    "13": {
+     "direction": "s",
+     "from_edge": "J6_NORTH_out",
+     "from_lane": 0,
+     "index": 13,
+     "to_edge": "J5_NORTH_out",
+     "to_lane": 0
+    },
+    "14": {
+     "direction": "s",
+     "from_edge": "J6_NORTH_out",
+     "from_lane": 1,
+     "index": 14,
+     "to_edge": "J5_NORTH_out",
+     "to_lane": 1
+    },
+    "15": {
+     "direction": "r",
+     "from_edge": "J6_NORTH_out",
+     "from_lane": 1,
+     "index": 15,
+     "to_edge": "J5_EAST_out",
+     "to_lane": 1
+    },
+    "2": {
+     "direction": "s",
+     "from_edge": "J5_EAST_in",
+     "from_lane": 1,
+     "index": 2,
+     "to_edge": "J5_WEST_out",
+     "to_lane": 1
+    },
+    "3": {
+     "direction": "r",
+     "from_edge": "J5_EAST_in",
+     "from_lane": 1,
+     "index": 3,
+     "to_edge": "J5_NORTH_out",
+     "to_lane": 1
+    },
+    "4": {
+     "direction": "l",
+     "from_edge": "J5_NORTH_in",
+     "from_lane": 0,
+     "index": 4,
+     "to_edge": "J5_EAST_out",
+     "to_lane": 0
+    },
+    "5": {
+     "direction": "s",
+     "from_edge": "J5_NORTH_in",
+     "from_lane": 0,
+     "index": 5,
+     "to_edge": "J5_SOUTH_out",
+     "to_lane": 0
+    },
+    "6": {
+     "direction": "s",
+     "from_edge": "J5_NORTH_in",
+     "from_lane": 1,
+     "index": 6,
+     "to_edge": "J5_SOUTH_out",
+     "to_lane": 1
+    },
+    "7": {
+     "direction": "r",
+     "from_edge": "J5_NORTH_in",
+     "from_lane": 1,
+     "index": 7,
+     "to_edge": "J5_WEST_out",
+     "to_lane": 1
+    },
+    "8": {
+     "direction": "l",
+     "from_edge": "J5_WEST_in",
+     "from_lane": 0,
+     "index": 8,
+     "to_edge": "J5_NORTH_out",
+     "to_lane": 0
+    },
+    "9": {
+     "direction": "s",
+     "from_edge": "J5_WEST_in",
+     "from_lane": 0,
+     "index": 9,
+     "to_edge": "J5_EAST_out",
+     "to_lane": 0
+    }
+   },
+   "movements": {
+    "EAST_left": [
+     0
+    ],
+    "EAST_right": [
+     3
+    ],
+    "EAST_straight": [
+     1,
+     2
+    ],
+    "NORTH_left": [
+     4
+    ],
+    "NORTH_right": [
+     7
+    ],
+    "NORTH_straight": [
+     5,
+     6
+    ],
+    "SOUTH_left": [
+     12
+    ],
+    "SOUTH_right": [
+     15
+    ],
+    "SOUTH_straight": [
+     13,
+     14
+    ],
+    "WEST_left": [
+     8
+    ],
+    "WEST_right": [
+     11
+    ],
+    "WEST_straight": [
+     9,
+     10
+    ]
+   },
+   "latitude": 21.1434953,
+   "longitude": 79.0809881,
+   "radius_m": 14.0,
+   "program": {
+    "phases": [
+     {
+      "duration": 41.0,
+      "state": "rrrrGGGgrrrrGGGg"
+     },
+     {
+      "duration": 3.0,
+      "state": "rrrryyyyrrrryyyy"
+     },
+     {
+      "duration": 1.0,
+      "state": "rrrrrrrrrrrrrrrr"
+     },
+     {
+      "duration": 41.0,
+      "state": "GGGgrrrrGGGgrrrr"
+     },
+     {
+      "duration": 3.0,
+      "state": "yyyyrrrryyyyrrrr"
+     },
+     {
+      "duration": 1.0,
+      "state": "rrrrrrrrrrrrrrrr"
+     }
+    ]
+   }
+  },
+  "J6": {
+   "approaches": {
+    "EAST": [
+     "J6_EAST_in_0",
+     "J6_EAST_in_1"
+    ],
+    "NORTH": [
+     "J5_SOUTH_out_0",
+     "J5_SOUTH_out_1"
+    ],
+    "SOUTH": [
+     "J7_NORTH_out_0",
+     "J7_NORTH_out_1"
+    ],
+    "WEST": [
+     "J6_WEST_in_0",
+     "J6_WEST_in_1"
+    ]
+   },
+   "display_name": "Jhansi Rani Square",
+   "links": {
+    "0": {
+     "direction": "l",
+     "from_edge": "J6_EAST_in",
+     "from_lane": 0,
+     "index": 0,
+     "to_edge": "J6_SOUTH_out",
+     "to_lane": 0
+    },
+    "1": {
+     "direction": "s",
+     "from_edge": "J6_EAST_in",
+     "from_lane": 0,
+     "index": 1,
+     "to_edge": "J6_WEST_out",
+     "to_lane": 0
+    },
+    "10": {
+     "direction": "s",
+     "from_edge": "J6_WEST_in",
+     "from_lane": 1,
+     "index": 10,
+     "to_edge": "J6_EAST_out",
+     "to_lane": 1
+    },
+    "11": {
+     "direction": "r",
+     "from_edge": "J6_WEST_in",
+     "from_lane": 1,
+     "index": 11,
+     "to_edge": "J6_SOUTH_out",
+     "to_lane": 1
+    },
+    "12": {
+     "direction": "l",
+     "from_edge": "J7_NORTH_out",
+     "from_lane": 0,
+     "index": 12,
+     "to_edge": "J6_WEST_out",
+     "to_lane": 0
+    },
+    "13": {
+     "direction": "s",
+     "from_edge": "J7_NORTH_out",
+     "from_lane": 0,
+     "index": 13,
+     "to_edge": "J6_NORTH_out",
+     "to_lane": 0
+    },
+    "14": {
+     "direction": "s",
+     "from_edge": "J7_NORTH_out",
+     "from_lane": 1,
+     "index": 14,
+     "to_edge": "J6_NORTH_out",
+     "to_lane": 1
+    },
+    "15": {
+     "direction": "r",
+     "from_edge": "J7_NORTH_out",
+     "from_lane": 1,
+     "index": 15,
+     "to_edge": "J6_EAST_out",
+     "to_lane": 1
+    },
+    "2": {
+     "direction": "s",
+     "from_edge": "J6_EAST_in",
+     "from_lane": 1,
+     "index": 2,
+     "to_edge": "J6_WEST_out",
+     "to_lane": 1
+    },
+    "3": {
+     "direction": "r",
+     "from_edge": "J6_EAST_in",
+     "from_lane": 1,
+     "index": 3,
+     "to_edge": "J6_NORTH_out",
+     "to_lane": 1
+    },
+    "4": {
+     "direction": "l",
+     "from_edge": "J5_SOUTH_out",
+     "from_lane": 0,
+     "index": 4,
+     "to_edge": "J6_EAST_out",
+     "to_lane": 0
+    },
+    "5": {
+     "direction": "s",
+     "from_edge": "J5_SOUTH_out",
+     "from_lane": 0,
+     "index": 5,
+     "to_edge": "J6_SOUTH_out",
+     "to_lane": 0
+    },
+    "6": {
+     "direction": "s",
+     "from_edge": "J5_SOUTH_out",
+     "from_lane": 1,
+     "index": 6,
+     "to_edge": "J6_SOUTH_out",
+     "to_lane": 1
+    },
+    "7": {
+     "direction": "r",
+     "from_edge": "J5_SOUTH_out",
+     "from_lane": 1,
+     "index": 7,
+     "to_edge": "J6_WEST_out",
+     "to_lane": 1
+    },
+    "8": {
+     "direction": "l",
+     "from_edge": "J6_WEST_in",
+     "from_lane": 0,
+     "index": 8,
+     "to_edge": "J6_NORTH_out",
+     "to_lane": 0
+    },
+    "9": {
+     "direction": "s",
+     "from_edge": "J6_WEST_in",
+     "from_lane": 0,
+     "index": 9,
+     "to_edge": "J6_EAST_out",
+     "to_lane": 0
+    }
+   },
+   "movements": {
+    "EAST_left": [
+     0
+    ],
+    "EAST_right": [
+     3
+    ],
+    "EAST_straight": [
+     1,
+     2
+    ],
+    "NORTH_left": [
+     4
+    ],
+    "NORTH_right": [
+     7
+    ],
+    "NORTH_straight": [
+     5,
+     6
+    ],
+    "SOUTH_left": [
+     12
+    ],
+    "SOUTH_right": [
+     15
+    ],
+    "SOUTH_straight": [
+     13,
+     14
+    ],
+    "WEST_left": [
+     8
+    ],
+    "WEST_right": [
+     11
+    ],
+    "WEST_straight": [
+     9,
+     10
+    ]
+   },
+   "latitude": 21.1411618,
+   "longitude": 79.0801886,
+   "radius_m": 14.0,
+   "program": {
+    "phases": [
+     {
+      "duration": 41.0,
+      "state": "rrrrGGGgrrrrGGGg"
+     },
+     {
+      "duration": 3.0,
+      "state": "rrrryyyyrrrryyyy"
+     },
+     {
+      "duration": 1.0,
+      "state": "rrrrrrrrrrrrrrrr"
+     },
+     {
+      "duration": 41.0,
+      "state": "GGGgrrrrGGGgrrrr"
+     },
+     {
+      "duration": 3.0,
+      "state": "yyyyrrrryyyyrrrr"
+     },
+     {
+      "duration": 1.0,
+      "state": "rrrrrrrrrrrrrrrr"
+     }
+    ]
+   }
+  },
+  "J7": {
+   "approaches": {
+    "EAST": [
+     "J7_EAST_in_0",
+     "J7_EAST_in_1"
+    ],
+    "NORTH": [
+     "J6_SOUTH_out_0",
+     "J6_SOUTH_out_1"
+    ],
+    "SOUTH": [
+     "J7_SOUTH_in_0",
+     "J7_SOUTH_in_1"
+    ],
+    "WEST": [
+     "J7_WEST_in_0",
+     "J7_WEST_in_1"
+    ]
+   },
+   "display_name": "Panchsheel Talkies Square",
+   "links": {
+    "0": {
+     "direction": "l",
+     "from_edge": "J7_EAST_in",
+     "from_lane": 0,
+     "index": 0,
+     "to_edge": "J7_SOUTH_out",
+     "to_lane": 0
+    },
+    "1": {
+     "direction": "s",
+     "from_edge": "J7_EAST_in",
+     "from_lane": 0,
+     "index": 1,
+     "to_edge": "J7_WEST_out",
+     "to_lane": 0
+    },
+    "10": {
+     "direction": "s",
+     "from_edge": "J7_WEST_in",
+     "from_lane": 1,
+     "index": 10,
+     "to_edge": "J7_EAST_out",
+     "to_lane": 1
+    },
+    "11": {
+     "direction": "r",
+     "from_edge": "J7_WEST_in",
+     "from_lane": 1,
+     "index": 11,
+     "to_edge": "J7_SOUTH_out",
+     "to_lane": 1
+    },
+    "12": {
+     "direction": "l",
+     "from_edge": "J7_SOUTH_in",
+     "from_lane": 0,
+     "index": 12,
+     "to_edge": "J7_WEST_out",
+     "to_lane": 0
+    },
+    "13": {
+     "direction": "s",
+     "from_edge": "J7_SOUTH_in",
+     "from_lane": 0,
+     "index": 13,
+     "to_edge": "J7_NORTH_out",
+     "to_lane": 0
+    },
+    "14": {
+     "direction": "s",
+     "from_edge": "J7_SOUTH_in",
+     "from_lane": 1,
+     "index": 14,
+     "to_edge": "J7_NORTH_out",
+     "to_lane": 1
+    },
+    "15": {
+     "direction": "r",
+     "from_edge": "J7_SOUTH_in",
+     "from_lane": 1,
+     "index": 15,
+     "to_edge": "J7_EAST_out",
+     "to_lane": 1
+    },
+    "2": {
+     "direction": "s",
+     "from_edge": "J7_EAST_in",
+     "from_lane": 1,
+     "index": 2,
+     "to_edge": "J7_WEST_out",
+     "to_lane": 1
+    },
+    "3": {
+     "direction": "r",
+     "from_edge": "J7_EAST_in",
+     "from_lane": 1,
+     "index": 3,
+     "to_edge": "J7_NORTH_out",
+     "to_lane": 1
+    },
+    "4": {
+     "direction": "l",
+     "from_edge": "J6_SOUTH_out",
+     "from_lane": 0,
+     "index": 4,
+     "to_edge": "J7_EAST_out",
+     "to_lane": 0
+    },
+    "5": {
+     "direction": "s",
+     "from_edge": "J6_SOUTH_out",
+     "from_lane": 0,
+     "index": 5,
+     "to_edge": "J7_SOUTH_out",
+     "to_lane": 0
+    },
+    "6": {
+     "direction": "s",
+     "from_edge": "J6_SOUTH_out",
+     "from_lane": 1,
+     "index": 6,
+     "to_edge": "J7_SOUTH_out",
+     "to_lane": 1
+    },
+    "7": {
+     "direction": "r",
+     "from_edge": "J6_SOUTH_out",
+     "from_lane": 1,
+     "index": 7,
+     "to_edge": "J7_WEST_out",
+     "to_lane": 1
+    },
+    "8": {
+     "direction": "l",
+     "from_edge": "J7_WEST_in",
+     "from_lane": 0,
+     "index": 8,
+     "to_edge": "J7_NORTH_out",
+     "to_lane": 0
+    },
+    "9": {
+     "direction": "s",
+     "from_edge": "J7_WEST_in",
+     "from_lane": 0,
+     "index": 9,
+     "to_edge": "J7_EAST_out",
+     "to_lane": 0
+    }
+   },
+   "movements": {
+    "EAST_left": [
+     0
+    ],
+    "EAST_right": [
+     3
+    ],
+    "EAST_straight": [
+     1,
+     2
+    ],
+    "NORTH_left": [
+     4
+    ],
+    "NORTH_right": [
+     7
+    ],
+    "NORTH_straight": [
+     5,
+     6
+    ],
+    "SOUTH_left": [
+     12
+    ],
+    "SOUTH_right": [
+     15
+    ],
+    "SOUTH_straight": [
+     13,
+     14
+    ],
+    "WEST_left": [
+     8
+    ],
+    "WEST_right": [
+     11
+    ],
+    "WEST_straight": [
+     9,
+     10
+    ]
+   },
+   "latitude": 21.13889,
+   "longitude": 79.079441,
+   "radius_m": 14.0,
+   "program": {
+    "phases": [
+     {
+      "duration": 41.0,
+      "state": "rrrrGGGgrrrrGGGg"
+     },
+     {
+      "duration": 3.0,
+      "state": "rrrryyyyrrrryyyy"
+     },
+     {
+      "duration": 1.0,
+      "state": "rrrrrrrrrrrrrrrr"
+     },
+     {
+      "duration": 41.0,
+      "state": "GGGgrrrrGGGgrrrr"
+     },
+     {
+      "duration": 3.0,
+      "state": "yyyyrrrryyyyrrrr"
+     },
+     {
+      "duration": 1.0,
+      "state": "rrrrrrrrrrrrrrrr"
+     }
+    ]
+   }
+  }
+ },
+ "boundary_nodes": {
+  "J5_EAST_end": [
+   21.1423855,
+   79.0852554
+  ],
+  "J5_WEST_end": [
+   21.1446049,
+   79.0767208
+  ],
+  "J6_EAST_end": [
+   21.1400521,
+   79.0844558
+  ],
+  "J6_WEST_end": [
+   21.1422714,
+   79.0759213
+  ],
+  "J7_EAST_end": [
+   21.1377802,
+   79.0837081
+  ],
+  "J7_WEST_end": [
+   21.1399996,
+   79.0751738
+  ],
+  "J5_NORTH_end": [
+   21.1479742,
+   79.0824928
+  ],
+  "J7_SOUTH_end": [
+   21.134411,
+   79.0779364
+  ]
+ },
+ "edges": {
+  "J5_SOUTH_out": {
+   "from": "J5",
+   "to": "J6",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "Variety Square - Jhansi Rani Square",
+   "centreline": [
+    [
+     21.1434953,
+     79.0809881
+    ],
+    [
+     21.1411618,
+     79.0801886
+    ]
+   ]
+  },
+  "J6_NORTH_out": {
+   "from": "J6",
+   "to": "J5",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "Jhansi Rani Square - Variety Square",
+   "centreline": [
+    [
+     21.1411618,
+     79.0801886
+    ],
+    [
+     21.1434953,
+     79.0809881
+    ]
+   ]
+  },
+  "J6_SOUTH_out": {
+   "from": "J6",
+   "to": "J7",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "Jhansi Rani Square - Panchsheel Talkies Square",
+   "centreline": [
+    [
+     21.1411618,
+     79.0801886
+    ],
+    [
+     21.13889,
+     79.079441
+    ]
+   ]
+  },
+  "J7_NORTH_out": {
+   "from": "J7",
+   "to": "J6",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "Panchsheel Talkies Square - Jhansi Rani Square",
+   "centreline": [
+    [
+     21.13889,
+     79.079441
+    ],
+    [
+     21.1411618,
+     79.0801886
+    ]
+   ]
+  },
+  "J5_EAST_in": {
+   "from": "J5_EAST_end",
+   "to": "J5",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1447079,
+     79.085209
+    ],
+    [
+     21.1441888,
+     79.0836556
+    ],
+    [
+     21.1440578,
+     79.0830016
+    ],
+    [
+     21.143622,
+     79.0813184
+    ],
+    [
+     21.1434953,
+     79.0809881
+    ]
+   ]
+  },
+  "J5_EAST_out": {
+   "from": "J5",
+   "to": "J5_EAST_end",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1434953,
+     79.0809881
+    ],
+    [
+     21.143622,
+     79.0813184
+    ],
+    [
+     21.1440578,
+     79.0830016
+    ],
+    [
+     21.1441888,
+     79.0836556
+    ],
+    [
+     21.1447079,
+     79.085209
+    ]
+   ]
+  },
+  "J5_WEST_in": {
+   "from": "J5_WEST_end",
+   "to": "J5",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1443464,
+     79.0767066
+    ],
+    [
+     21.1436094,
+     79.0805147
+    ],
+    [
+     21.1435456,
+     79.0809955
+    ],
+    [
+     21.1434953,
+     79.0809881
+    ]
+   ]
+  },
+  "J5_WEST_out": {
+   "from": "J5",
+   "to": "J5_WEST_end",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1434953,
+     79.0809881
+    ],
+    [
+     21.1435456,
+     79.0809955
+    ],
+    [
+     21.1436094,
+     79.0805147
+    ],
+    [
+     21.1443464,
+     79.0767066
+    ]
+   ]
+  },
+  "J6_EAST_in": {
+   "from": "J6_EAST_end",
+   "to": "J6",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1414961,
+     79.0845894
+    ],
+    [
+     21.1412486,
+     79.0825607
+    ],
+    [
+     21.1411883,
+     79.0822471
+    ],
+    [
+     21.1411333,
+     79.0809075
+    ],
+    [
+     21.1411618,
+     79.0801886
+    ]
+   ]
+  },
+  "J6_EAST_out": {
+   "from": "J6",
+   "to": "J6_EAST_end",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1411618,
+     79.0801886
+    ],
+    [
+     21.1411333,
+     79.0809075
+    ],
+    [
+     21.1411883,
+     79.0822471
+    ],
+    [
+     21.1412486,
+     79.0825607
+    ],
+    [
+     21.1414961,
+     79.0845894
+    ]
+   ]
+  },
+  "J6_WEST_in": {
+   "from": "J6_WEST_end",
+   "to": "J6",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1401521,
+     79.0760927
+    ],
+    [
+     21.1409628,
+     79.0785809
+    ],
+    [
+     21.141209,
+     79.079453
+    ],
+    [
+     21.1413076,
+     79.0799264
+    ],
+    [
+     21.1412969,
+     79.0801803
+    ],
+    [
+     21.1411618,
+     79.0801886
+    ]
+   ]
+  },
+  "J6_WEST_out": {
+   "from": "J6",
+   "to": "J6_WEST_end",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1411618,
+     79.0801886
+    ],
+    [
+     21.1412969,
+     79.0801803
+    ],
+    [
+     21.1413076,
+     79.0799264
+    ],
+    [
+     21.141209,
+     79.079453
+    ],
+    [
+     21.1409628,
+     79.0785809
+    ],
+    [
+     21.1401521,
+     79.0760927
+    ]
+   ]
+  },
+  "J7_EAST_in": {
+   "from": "J7_EAST_end",
+   "to": "J7",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1376038,
+     79.0836492
+    ],
+    [
+     21.1386568,
+     79.0803413
+    ],
+    [
+     21.13889,
+     79.079441
+    ]
+   ]
+  },
+  "J7_EAST_out": {
+   "from": "J7",
+   "to": "J7_EAST_end",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.13889,
+     79.079441
+    ],
+    [
+     21.1386568,
+     79.0803413
+    ],
+    [
+     21.1376038,
+     79.0836492
+    ]
+   ]
+  },
+  "J7_WEST_in": {
+   "from": "J7_WEST_end",
+   "to": "J7",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1402519,
+     79.0752588
+    ],
+    [
+     21.13889,
+     79.079441
+    ]
+   ]
+  },
+  "J7_WEST_out": {
+   "from": "J7",
+   "to": "J7_WEST_end",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.13889,
+     79.079441
+    ],
+    [
+     21.1402519,
+     79.0752588
+    ]
+   ]
+  },
+  "J5_NORTH_in": {
+   "from": "J5_NORTH_end",
+   "to": "J5",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1481562,
+     79.0814039
+    ],
+    [
+     21.1468599,
+     79.0813755
+    ],
+    [
+     21.1467405,
+     79.0814225
+    ],
+    [
+     21.146558,
+     79.0814233
+    ],
+    [
+     21.1434953,
+     79.0809881
+    ]
+   ]
+  },
+  "J5_NORTH_out": {
+   "from": "J5",
+   "to": "J5_NORTH_end",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1434953,
+     79.0809881
+    ],
+    [
+     21.146558,
+     79.0814233
+    ],
+    [
+     21.1467405,
+     79.0814225
+    ],
+    [
+     21.1468599,
+     79.0813755
+    ],
+    [
+     21.1481562,
+     79.0814039
+    ]
+   ]
+  },
+  "J7_SOUTH_in": {
+   "from": "J7_SOUTH_end",
+   "to": "J7",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.1344161,
+     79.0779205
+    ],
+    [
+     21.13889,
+     79.079441
+    ]
+   ]
+  },
+  "J7_SOUTH_out": {
+   "from": "J7",
+   "to": "J7_SOUTH_end",
+   "lanes": 2,
+   "speed": 11.11,
+   "name": "",
+   "centreline": [
+    [
+     21.13889,
+     79.079441
+    ],
+    [
+     21.1344161,
+     79.0779205
+    ]
+   ]
+  }
+ },
+ "corridor": {
+  "J5": {
+   "downstream_dependence": {
+    "SOUTH": {
+     "edge": "J6_NORTH_out",
+     "lanes": [
+      "J6_NORTH_out_0",
+      "J6_NORTH_out_1"
+     ],
+     "upstream_junction": "J6"
+    }
+   },
+   "feeds": {
+    "J6": {
+     "exit_edge": "J5_SOUTH_out",
+     "neighbour_approach": "NORTH"
+    }
+   }
+  },
+  "J6": {
+   "downstream_dependence": {
+    "NORTH": {
+     "edge": "J5_SOUTH_out",
+     "lanes": [
+      "J5_SOUTH_out_0",
+      "J5_SOUTH_out_1"
+     ],
+     "upstream_junction": "J5"
+    },
+    "SOUTH": {
+     "edge": "J7_NORTH_out",
+     "lanes": [
+      "J7_NORTH_out_0",
+      "J7_NORTH_out_1"
+     ],
+     "upstream_junction": "J7"
+    }
+   },
+   "feeds": {
+    "J5": {
+     "exit_edge": "J6_NORTH_out",
+     "neighbour_approach": "SOUTH"
+    },
+    "J7": {
+     "exit_edge": "J6_SOUTH_out",
+     "neighbour_approach": "NORTH"
+    }
+   }
+  },
+  "J7": {
+   "downstream_dependence": {
+    "NORTH": {
+     "edge": "J6_SOUTH_out",
+     "lanes": [
+      "J6_SOUTH_out_0",
+      "J6_SOUTH_out_1"
+     ],
+     "upstream_junction": "J6"
+    }
+   },
+   "feeds": {
+    "J6": {
+     "exit_edge": "J7_NORTH_out",
+     "neighbour_approach": "SOUTH"
+    }
+   }
+  }
+ }
+}

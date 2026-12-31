@@ -1,0 +1,63 @@
+# --- Secrets: never commit ------------------------------------------------
+# API keys (TomTom, HERE, Mapbox).  config/secrets.example.yaml is the
+# template that IS committed.
+config/secrets.yaml
+.env
+.env.*
+!.env.example
+
+# --- Python ---------------------------------------------------------------
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# --- Generated while running ----------------------------------------------
+# Run logs, databases, cached map tiles, weather cache, detection images.
+# The application recreates this folder.
+/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+
+# --- Model weights --------------------------------------------------------
+# Downloaded from Ultralytics into models/ (see README.md).
+*.pt
+*.onnx
+*.engine
+
+# --- Arduino / ESP32 build output -----------------------------------------
+/firmware/**/build/
+*.hex
+*.elf
+*.bin
+
+# --- Local files, not part of the project ---------------------------------
+# Test photos and videos in the project root.
+/*.jpg
+/*.jpeg
+/*.png
+/*.webp
+/*.mp4
+# Detailed notes and working documents (paper review, thesis updates).  The
+# guides that are shared live in the main folder.
+/docs/
+~$*
+
+# --- Editors and operating system -----------------------------------------
+.vscode/
+.idea/
+.claude/settings.local.json
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store

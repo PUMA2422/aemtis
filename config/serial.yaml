@@ -1,0 +1,132 @@
+# AEMTIS signal-node configuration: one Arduino UNO per junction.
+#
+# HOW IT BEHAVES
+#   Every junction always has a signal node.  With `mode: auto` each node
+#   tries its board on the channel below.  If the board answers, the
+#   junction's LEDs are driven by that board.  If it does not -- no cable,
+#   wrong port, sketch not flashed -- the junction runs on a software twin of
+#   the firmware instead, and the dashboard shows the lamps the board *would*
+#   show.  The node keeps looking for its board every `rescan_interval_s`;
+#   when the board appears it takes over with the current state, and if it is
+#   unplugged mid-run the twin takes over again.  Each junction is
+#   independent: J5 can be on hardware while J6 and J7 are simulated.
+#
+#   mode: auto       hardware where found, software twin elsewhere (default)
+#   mode: hardware   hardware only; a missing board shows as offline
+#   mode: simulated  software twins only; no port is ever opened
+#   mode: off        no signal-node output at all
+#
+#   The environment variable AEMTIS_SERIAL_MODE overrides `mode`, and
+#   `python main.py --nodes simulated` overrides it for one run.
+#
+# THE COMMUNICATION CHANNEL  (set `port` per node below)
+#   COM3, COM4 ...              USB serial on Windows
+#   /dev/ttyACM0, /dev/ttyUSB0  USB serial on Linux
+#   socket://192.168.1.40:3333  a board behind a serial-to-TCP bridge (or
+#                               `python scripts/simulate_signal_nodes.py --tcp 3333 --junction J5`)
+#   rfc2217://host:port         a networked serial server
+#   auto                        probe the USB serial ports and claim the one
+#                               whose board identifies itself as this junction
+#
+#   Find the ports on this machine with:   python scripts/list_serial_ports.py
+#   Check which board is on which port:    python scripts/list_serial_ports.py --probe
+#
+# A board is only accepted after it identifies itself: it must print
+# READY,<junction> or answer PING,<junction> with ACK,<junction>.  A board
+# flashed for another junction is refused (crossed cables cannot light the
+# wrong model), and its junction stays on the software twin.
+
+version: 1
+
+# Master switch.  false is the same as `mode: off`.
+enabled: true
+mode: auto
+
+# Applied to every node unless the node overrides it.
+defaults:
+  baud_rate: 9600
+  # Seconds to wait after opening a USB port: the UNO resets on open.
+  open_settle_s: 2.0
+  # Seconds to wait for an ACK before declaring a command lost.
+  ack_timeout_s: 1.0
+  # Retries per command before counting it as unacknowledged.
+  max_retries: 2
+  # Consecutive unacknowledged commands before the board is treated as
+  # lost and the junction falls back to its software twin.
+  max_missed_acks: 3
+  # Seconds between reconnection attempts (hardware mode).
+  reconnect_delay_s: 5.0
+  # Attempts before hardware mode slows its retries to every 30 s.
+  max_reconnect_attempts: 5
+  # auto mode: seconds between looks for a board that is not there yet.
+  rescan_interval_s: 10.0
+  # Re-send the current state after this many seconds of silence.  Must be
+  # well under the sketch's 15 s LINK_TIMEOUT_MS, or a long green would
+  # drop the board into its fail-safe.
+  keepalive_s: 5.0
+  # What a board shows when the host goes silent for 15 s: all_red (the
+  # report's fail-safe, the sketch's default) or flashing_amber.  Must match
+  # FAILSAFE_FLASHING_AMBER in firmware/arduino_signal_node, so the software
+  # twin mirrors the board.
+  failsafe: all_red
+  min_command_interval_s: 0.05
+  line_ending: "\n"
+  encoding: ascii
+
+# Devices `port: auto` must never open.  Opening a serial port toggles its
+# control lines, which RESETS an ESP32-CAM on its USB programmer base (and
+# drops its Wi-Fi).  Give the camera's USB id, not its COM number: the id
+# stays the same in any USB socket, the COM number does not.  This one is
+# the ESP32-CAM's programmer base (FTDI chip, serial number 6).  For a
+# different base, `python scripts/list_serial_ports.py` shows its id.
+exclude_ports: ["VID:PID=0403:6001 SER=6"]
+
+# Log a warning when a board is expected but missing (hardware mode).
+warn_on_offline: false
+
+nodes:
+  - node_id: node1
+    junction_id: J5
+    port: auto
+    description: Variety Square signal model
+    pin_map:
+      NORTH: { red: 2, yellow: 3, green: 4 }
+      WEST: { red: 5, yellow: 6, green: 7 }
+      SOUTH: { red: 8, yellow: 9, green: 10 }
+      EAST: { red: 11, yellow: 12, green: 13 }
+
+  - node_id: node2
+    junction_id: J6
+    port: auto
+    description: Jhansi Rani Square signal model
+    pin_map:
+      NORTH: { red: 2, yellow: 3, green: 4 }
+      WEST: { red: 5, yellow: 6, green: 7 }
+      SOUTH: { red: 8, yellow: 9, green: 10 }
+      EAST: { red: 11, yellow: 12, green: 13 }
+
+  - node_id: node3
+    junction_id: J7
+    port: auto
+    description: Panchsheel Talkies Square signal model
+    pin_map:
+      NORTH: { red: 2, yellow: 3, green: 4 }
+      WEST: { red: 5, yellow: 6, green: 7 }
+      SOUTH: { red: 8, yellow: 9, green: 10 }
+      EAST: { red: 11, yellow: 12, green: 13 }
+
+protocol:
+  # Wire format, also described at the top of the arduino_signal_node sketch.
+  #
+  #   SET,<JUNCTION>,ALL,NORTH,<C>,EAST,<C>,SOUTH,<C>,WEST,<C>,<SECONDS>
+  #   SET,<JUNCTION>,<DIRECTION>,<COLOUR>,<SECONDS>
+  #   SET,<JUNCTION>,ALL_RED,<SECONDS>
+  #   PING,<JUNCTION>
+  #   ACK,<JUNCTION>,OK
+  #   ERR,<JUNCTION>,<REASON>
+  #   READY,<JUNCTION>,<FIRMWARE_VERSION>
+  directive: SET
+  ack_prefix: ACK
+  error_prefix: ERR
+  ready_prefix: READY
+  heartbeat_s: 5

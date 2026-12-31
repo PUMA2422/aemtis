@@ -1,0 +1,52 @@
+# S1 -- Balanced demand.
+#
+# Every approach carries the same arrival rate.  This is the baseline every
+# other scenario is compared against, and the one the GUI starts with.
+
+id: S1
+name: Balanced traffic
+description: >
+  Equal arrival rates on all approaches at all three junctions.  Traffic
+  flows along the corridor in both directions at the same rate as the side
+  arms.  Use this as the reference case.
+
+duration_s: 900
+
+# Arrival rates in vehicles per hour, per approach direction, per junction.
+# A direction omitted here receives no traffic.
+demand:
+  J5:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+  J6:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+  J7:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+
+# Turn proportions from each approach.  Values are normalised, so they need
+# not sum to one.  India drives on the left, so a left turn crosses the
+# opposing through movement and relies on a permissive phase.
+turning:
+  straight: 0.70
+  left: 0.15
+  right: 0.15
+
+vehicle_mix:
+  # The report's base weights (Table 4.2).
+  car: 0.55
+  motorcycle: 0.20
+  auto_rickshaw: 0.10
+  bus: 0.05
+  truck: 0.10
+
+events: []
+
+seed: 1001

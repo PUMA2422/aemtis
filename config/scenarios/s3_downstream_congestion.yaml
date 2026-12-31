@@ -1,0 +1,54 @@
+# S3 -- Downstream congestion.
+#
+# J7 is deliberately overloaded from the north and its own crossing traffic
+# is heavy, so its NORTH approach backs up along the J6 -> J7 link.  J6
+# should notice that its SOUTH-bound movements cannot clear and should stop
+# extending that phase even though its own queue is growing.  This is the
+# clearest demonstration that coordination changes a decision.
+#
+# The behaviour to look for in the explanation log: at J6, the SOUTH
+# straight movement's score drops and the reason text names the downstream
+# pressure and the neighbour it came from.
+
+id: S3
+name: Downstream congestion affecting an upstream decision
+description: >
+  J7 is loaded beyond capacity on its NORTH approach and its east-west
+  crossing, so the J6 -> J7 link fills.  J6 must stop feeding it instead of
+  extending green because its own queue is growing.
+
+duration_s: 1200
+
+demand:
+  J5:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+  J6:
+    NORTH: 700
+    SOUTH: 700
+    EAST: 400
+    WEST: 400
+  J7:
+    NORTH: 1100
+    SOUTH: 400
+    EAST: 800
+    WEST: 800
+
+turning:
+  # Mostly straight through, so the corridor carries the load.
+  straight: 0.80
+  left: 0.10
+  right: 0.10
+
+vehicle_mix:
+  car: 0.58
+  motorcycle: 0.25
+  auto_rickshaw: 0.08
+  bus: 0.03
+  truck: 0.06
+
+events: []
+
+seed: 1003

@@ -1,0 +1,49 @@
+# S7 -- One signal node disconnects.
+#
+# Node 2 (J6) is taken offline at t=180 s.  J5 and J7 must keep operating
+# exactly as before, J6's simulation-side control must continue, and the GUI
+# must mark node 2 offline.  Critically, no command intended for node 2 may
+# be sent to node 1 or node 3: a failed node never causes commands to be
+# routed to another node.
+#
+# With no hardware connected every node starts offline, so the mechanism
+# under test is the same one this scenario exercises, just from t=0.
+
+id: S7
+name: One Arduino node disconnects
+description: >
+  Node 2 goes offline mid-run.  J5 and J7 keep controlling their LEDs and
+  their junctions, J6 keeps running in simulation, and commands for the
+  failed node are never rerouted to a healthy one.
+
+duration_s: 900
+
+demand:
+  J5: {NORTH: 400, SOUTH: 400, EAST: 400, WEST: 400}
+  J6: {NORTH: 400, SOUTH: 400, EAST: 400, WEST: 400}
+  J7: {NORTH: 400, SOUTH: 400, EAST: 400, WEST: 400}
+
+turning:
+  straight: 0.70
+  left: 0.15
+  right: 0.15
+
+vehicle_mix:
+  # The report's base weights (Table 4.2).
+  car: 0.55
+  motorcycle: 0.20
+  auto_rickshaw: 0.10
+  bus: 0.05
+  truck: 0.10
+
+events:
+  - type: node_disconnect
+    at_s: 180
+    node_id: node2
+    note: USB unplugged; the gateway must not reroute its commands.
+  - type: node_reconnect
+    at_s: 480
+    node_id: node2
+    note: USB plugged back in; the gateway resends the full state.
+
+seed: 1007

@@ -1,0 +1,49 @@
+# S2 -- Uneven demand.
+#
+# One approach (J6's west arm) carries roughly four times the traffic of the
+# others.  The adaptive policy should hold J6's east-west green longer while
+# the north-south movements still receive their minimum service.  A fixed
+# plan should not react at all, which is the point of the comparison.
+
+id: S2
+name: Uneven queue on one approach
+description: >
+  J6 WEST carries four times the baseline rate; everything else is at
+  baseline.  Demonstrates that the adaptive policy reacts to local demand
+  and that starvation protection keeps the quiet approaches served.
+
+duration_s: 900
+
+demand:
+  J5:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+  J6:
+    NORTH: 300
+    SOUTH: 300
+    EAST: 300
+    WEST: 1200
+  J7:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+
+turning:
+  straight: 0.60
+  left: 0.20
+  right: 0.20
+
+vehicle_mix:
+  # The report's base weights (Table 4.2).
+  car: 0.55
+  motorcycle: 0.20
+  auto_rickshaw: 0.10
+  bus: 0.05
+  truck: 0.10
+
+events: []
+
+seed: 1002

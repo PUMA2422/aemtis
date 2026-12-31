@@ -1,0 +1,46 @@
+# S8 -- Lane-blocking breakdown (the report's scenario S4).
+#
+# A breakdown blocks the near-side lane of J6's WEST approach from t=200 s
+# to t=500 s.  Vehicles behind it squeeze past in the other lane, slowly,
+# so they still count as demand and the approach gets priority green to
+# discharge them (report Table 4.4).  J6's neighbours are told the
+# approach is blocked.  Every explanation names the incident.  Once it
+# clears, the approach is served normally again.
+
+id: S8
+name: Lane-blocking breakdown
+description: >
+  A stationary vehicle blocks J6 WEST's near-side lane for 300 s.  Traffic
+  squeezes past in the other lane; the controller gives the trapped queue
+  priority green and names the incident in its explanation.
+
+duration_s: 1200
+
+demand:
+  J5: {NORTH: 400, SOUTH: 400, EAST: 400, WEST: 400}
+  J6: {NORTH: 500, SOUTH: 500, EAST: 400, WEST: 400}
+  J7: {NORTH: 400, SOUTH: 400, EAST: 400, WEST: 400}
+
+turning:
+  straight: 0.70
+  left: 0.15
+  right: 0.15
+
+vehicle_mix:
+  # The report's base weights (Table 4.2).
+  car: 0.55
+  motorcycle: 0.20
+  auto_rickshaw: 0.10
+  bus: 0.05
+  truck: 0.10
+
+events:
+  - type: blockage
+    at_s: 200
+    until_s: 500
+    junction_id: J6
+    approach: WEST
+    lanes: one
+    note: Breakdown in the near-side lane; traffic squeezes past in the other.
+
+seed: 1008

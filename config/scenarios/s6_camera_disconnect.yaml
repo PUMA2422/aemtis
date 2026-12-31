@@ -1,0 +1,46 @@
+# S6 -- Camera disconnect and fallback.
+#
+# The camera is assigned to J6 and then stops sending frames at t=240 s.
+# J6 must fall back to simulator observations without any gap in control, and the
+# GUI must show the stream as stale rather than showing a last frame as if
+# it were live.
+#
+# Without hardware the camera is already unavailable at start-up, so this
+# scenario's observable behaviour is the steady-state fallback path.
+
+id: S6
+name: Camera disconnect and fallback to the simulator
+description: >
+  The camera stops mid-run.  J6 continues to be controlled from simulator
+  observations and the GUI marks the stream stale instead of showing an old
+  frame as live.
+
+duration_s: 900
+
+demand:
+  J5: {NORTH: 400, SOUTH: 400, EAST: 400, WEST: 400}
+  J6: {NORTH: 500, SOUTH: 500, EAST: 300, WEST: 300}
+  J7: {NORTH: 400, SOUTH: 400, EAST: 400, WEST: 400}
+
+turning:
+  straight: 0.70
+  left: 0.15
+  right: 0.15
+
+vehicle_mix:
+  # The report's base weights (Table 4.2).
+  car: 0.55
+  motorcycle: 0.20
+  auto_rickshaw: 0.10
+  bus: 0.05
+  truck: 0.10
+
+events:
+  - type: camera_assignment
+    at_s: 0
+    junction_id: J6
+  - type: camera_disconnect
+    at_s: 240
+    note: Simulated stream loss; the detector reports no frames.
+
+seed: 1006

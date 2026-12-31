@@ -1,0 +1,57 @@
+# S5 -- Reassign the camera feed.
+#
+# The one ESP32-CAM is initially attributed to J5.  At t=300 s the operator
+# reassigns it to J6.  Nothing about the physical camera changes: the GUI
+# only changes which junction the next detections are credited to.  J5 falls
+# back to simulator observations from that moment.
+#
+# With no hardware attached this scenario still runs: the camera reports
+# unavailable, both junctions use the simulator throughout, and the GUI shows the
+# assignment state honestly rather than pretending a stream exists.
+
+id: S5
+name: Camera reassigned from J5 to J6
+description: >
+  Camera observations are credited to J5 for the first 300 s, then to J6.
+  Demonstrates that assignment is logical, not physical, and that the
+  unassigned junctions keep working from simulator data.
+
+duration_s: 900
+
+demand:
+  J5:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+  J6:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+  J7:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+
+turning:
+  straight: 0.70
+  left: 0.15
+  right: 0.15
+
+vehicle_mix:
+  # The report's base weights (Table 4.2).
+  car: 0.55
+  motorcycle: 0.20
+  auto_rickshaw: 0.10
+  bus: 0.05
+  truck: 0.10
+
+events:
+  - type: camera_assignment
+    at_s: 300
+    junction_id: J6
+    note: Operator repositions the camera, then selects J6 in the GUI.
+
+seed: 1005

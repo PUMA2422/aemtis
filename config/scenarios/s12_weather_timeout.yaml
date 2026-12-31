@@ -1,0 +1,54 @@
+# S12 -- Weather-service outage (the report's scenario S7).
+#
+# S1's balanced demand with the live weather endpoint unreachable and no
+# cached reading.  The run must not stall or crash: the fallback dry-road
+# profile is applied and its provenance recorded.
+
+id: S12
+name: Weather service timeout
+description: >
+  Balanced corridor demand while Open-Meteo cannot be reached.  The
+  fallback profile is used, marked as such, and the run carries on.
+
+weather: unreachable
+
+duration_s: 900
+
+# Arrival rates in vehicles per hour, per approach direction, per junction.
+# A direction omitted here receives no traffic.
+demand:
+  J5:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+  J6:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+  J7:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+
+# Turn proportions from each approach.  Values are normalised, so they need
+# not sum to one.  India drives on the left, so a left turn crosses the
+# opposing through movement and relies on a permissive phase.
+turning:
+  straight: 0.70
+  left: 0.15
+  right: 0.15
+
+vehicle_mix:
+  # The report's base weights (Table 4.2).
+  car: 0.55
+  motorcycle: 0.20
+  auto_rickshaw: 0.10
+  bus: 0.05
+  truck: 0.10
+
+events: []
+
+seed: 1001

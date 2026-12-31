@@ -1,0 +1,62 @@
+# S4 -- Emergency vehicle priority.
+#
+# An ambulance is injected at t=120 s on J5's NORTH approach and routed
+# south through J5 -> J6 -> J7.  Each junction that sees it should pre-empt
+# its current plan: clear conflicting traffic with a yellow and all-red,
+# then hold green on the ambulance's approach until it passes.
+#
+# Priority is *requested*, never assumed: the agent still applies the
+# yellow/all-red clearance, so the LEDs never jump straight from one green
+# to another.  The explanation should name the vehicle and the approach.
+
+id: S4
+name: Simulated emergency-vehicle priority
+description: >
+  An ambulance crosses the whole corridor north to south at 120 s.  Every
+  junction on its path pre-empts its plan, clears conflicting traffic, and
+  gives the ambulance a green corridor.
+
+duration_s: 900
+
+demand:
+  J5:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+  J6:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+  J7:
+    NORTH: 400
+    SOUTH: 400
+    EAST: 400
+    WEST: 400
+
+turning:
+  straight: 0.70
+  left: 0.15
+  right: 0.15
+
+vehicle_mix:
+  # The report's base weights (Table 4.2).
+  car: 0.55
+  motorcycle: 0.20
+  auto_rickshaw: 0.10
+  bus: 0.05
+  truck: 0.10
+
+events:
+  - type: emergency_vehicle
+    at_s: 120
+    vehicle_class: ambulance
+    route: [J5_NORTH_in, J5_SOUTH_out, J6_SOUTH_out, J7_SOUTH_out]
+    # The junctions this vehicle will pass, in order.  Used by the agents
+    # to distinguish "serving the emergency" from "already served".
+    via: [J5, J6, J7]
+    speed_mps: 16.7
+    label: AMBULANCE_S4
+
+seed: 1004

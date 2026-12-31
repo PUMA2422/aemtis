@@ -1,0 +1,37 @@
+# S13 -- Corridor platoons (predictive coordination demonstration).
+#
+# Strong through traffic along Wardha Road (J5 NORTH southbound, J7 SOUTH
+# northbound) and light side streets, so most vehicles cross two or three
+# junctions in platoons.  This is the traffic the predictive rules are
+# written for: a junction can see a platoon coming from its neighbour.
+#   python main.py --scenario S13 --mode predictive
+
+id: S13
+name: Corridor platoons
+description: >
+  Heavy north-south corridor flow in platoons, light side streets.  Compare
+  --mode coordinated with --mode predictive.
+
+duration_s: 900
+
+demand:
+  J5: {NORTH: 650, SOUTH: 0, EAST: 220, WEST: 220}
+  J6: {NORTH: 0, SOUTH: 0, EAST: 220, WEST: 220}
+  J7: {NORTH: 0, SOUTH: 600, EAST: 220, WEST: 220}
+
+turning:
+  straight: 0.8
+  left: 0.1
+  right: 0.1
+
+vehicle_mix:
+  # The report's base weights (Table 4.2).
+  car: 0.55
+  motorcycle: 0.20
+  auto_rickshaw: 0.10
+  bus: 0.05
+  truck: 0.10
+
+events: []
+
+seed: 1013

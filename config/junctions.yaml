@@ -1,0 +1,150 @@
+# AEMTIS junction registry.
+#
+# This file is the single source of truth for the three logical junctions.
+# Everything else -- the traffic engine, the agents, the serial gateway, the
+# GUI -- reads this file rather than hard-coding IDs, ports or edge names.
+#
+# Coordinates and lane IDs come from simulation/network/corridor.json.  If
+# that file changes, re-check the `approaches` block against it.
+
+version: 1
+
+network:
+  # Geometry (WGS84), lanes, signal-controlled links and default signal
+  # plans, in one file.
+  file: simulation/network/corridor.json
+  coordinate_system: WGS84
+  source: OpenStreetMap (ODbL)
+  retrieved: "2026-11-05 (junctions), 2026-11-09 (arm geometry)"
+  # India drives on the left.  Recorded here because it determines right
+  # of way and therefore which turn is permissive.
+  lefthand: true
+
+# Signal timing defaults, per junction.  Any junction may override these.
+# The default (anticlockwise) controller has its own timings: control.cycle
+# in config/application.yaml.
+timing_defaults:
+  min_green_s: 8
+  max_green_s: 45
+  default_green_s: 25
+  yellow_s: 3
+  all_red_s: 1
+  # A movement waiting longer than this gets its score boosted so that a
+  # busy approach cannot starve a quiet one indefinitely.
+  starvation_threshold_s: 120
+  starvation_bonus: 40
+  # Green is extended in this granularity when a queue is still clearing.
+  extension_step_s: 5
+
+junctions:
+  - id: J5
+    display_name: Variety Square
+    short_name: Variety
+    # Which physical board drives this junction's LEDs.  Its
+    # port is set in config/serial.yaml (auto by default).
+    node_id: node1
+    tls_id: J5
+    osm:
+      node_id: 4952370029
+      latitude: 21.1434953
+      longitude: 79.0809881
+    # Approach direction -> incoming lane IDs.  Traffic on the NORTH
+    # approach arrives from the north, i.e. it is heading south.
+    approaches:
+      NORTH:
+        lanes: [J5_NORTH_in_0, J5_NORTH_in_1]
+        role: corridor_boundary
+        description: Traffic arriving from the north along the corridor
+      SOUTH:
+        lanes: [J6_NORTH_out_0, J6_NORTH_out_1]
+        role: corridor_upstream
+        description: Northbound traffic released by J6
+      EAST:
+        lanes: [J5_EAST_in_0, J5_EAST_in_1]
+        role: side_arm
+      WEST:
+        lanes: [J5_WEST_in_0, J5_WEST_in_1]
+        role: side_arm
+    neighbours:
+      J6:
+        via_approach: SOUTH          # direction J6's traffic enters from
+        exit_edge: J5_SOUTH_out      # the edge this junction releases into
+        link_length_m: 271.4
+    camera_eligible: true
+    timing:
+      # Variety Square carries the corridor plus heavy side traffic.
+      default_green_s: 30
+
+  - id: J6
+    display_name: Jhansi Rani Square
+    short_name: Jhansi Rani
+    node_id: node2
+    tls_id: J6
+    osm:
+      node_id: 4952359838
+      latitude: 21.1411618
+      longitude: 79.0801886
+    approaches:
+      NORTH:
+        lanes: [J5_SOUTH_out_0, J5_SOUTH_out_1]
+        role: corridor_upstream
+        description: Southbound traffic released by J5
+      SOUTH:
+        lanes: [J7_NORTH_out_0, J7_NORTH_out_1]
+        role: corridor_upstream
+        description: Northbound traffic released by J7
+      EAST:
+        lanes: [J6_EAST_in_0, J6_EAST_in_1]
+        role: side_arm
+      WEST:
+        lanes: [J6_WEST_in_0, J6_WEST_in_1]
+        role: side_arm
+    neighbours:
+      J5:
+        via_approach: NORTH
+        exit_edge: J6_NORTH_out
+        link_length_m: 271.4
+      J7:
+        via_approach: SOUTH
+        exit_edge: J6_SOUTH_out
+        link_length_m: 263.3
+    camera_eligible: true
+    timing:
+      default_green_s: 25
+
+  - id: J7
+    display_name: Panchsheel Talkies Square
+    short_name: Panchsheel
+    node_id: node3
+    tls_id: J7
+    osm:
+      node_id: 296952919
+      latitude: 21.1388900
+      longitude: 79.0794410
+    approaches:
+      NORTH:
+        lanes: [J6_SOUTH_out_0, J6_SOUTH_out_1]
+        role: corridor_upstream
+        description: Southbound traffic released by J6
+      SOUTH:
+        lanes: [J7_SOUTH_in_0, J7_SOUTH_in_1]
+        role: corridor_boundary
+        description: Traffic arriving from the south along the corridor
+      EAST:
+        lanes: [J7_EAST_in_0, J7_EAST_in_1]
+        role: side_arm
+      WEST:
+        lanes: [J7_WEST_in_0, J7_WEST_in_1]
+        role: side_arm
+    neighbours:
+      J6:
+        via_approach: NORTH
+        exit_edge: J7_NORTH_out
+        link_length_m: 263.3
+    camera_eligible: true
+    timing:
+      default_green_s: 25
+
+# The corridor order, upstream to downstream.  Used only for reporting and
+# for the GUI's left-to-right ordering; never assume traffic flows this way.
+corridor_order: [J5, J6, J7]
