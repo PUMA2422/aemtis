@@ -245,6 +245,10 @@ Bold changes to waiting time and throughput are significant at the 95% level. Pr
 
 These are simulation results on a corridor that has not been calibrated against real traffic counts. The control rules are hand-written, and no machine learning is used for control. YOLO is pretrained and has no auto-rickshaw class, and its accuracy on this camera has not been measured.
 
+Audit and export notes:
+- Explanation log verification recorded `0` mismatches across `12,278` checks, alongside `0` collisions across the 200 evaluation runs and 27 verification runs.
+- Generate a local JSON/Markdown snapshot from `data/runs/*/summary.json` (plus the reported evaluation constants) with `python scripts/summarize_runs.py`.
+
 ## Project structure
 
 ```
